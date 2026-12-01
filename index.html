@@ -291,9 +291,61 @@
     margin-top:32px; font-family:var(--mono); font-size:12px; color:var(--text-dim);
     text-align:center;
   }
+
+  /* ---------- ANIMATIONS ---------- */
+  .progress{
+    position:fixed; top:0; left:0; height:2px; width:100%; z-index:100;
+    background:linear-gradient(90deg,var(--teal),var(--amber));
+    transform:scaleX(0); transform-origin:left; pointer-events:none;
+  }
+  .status-dot{animation:pulse 2s ease-in-out infinite;}
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 4px var(--green-dot); transform:scale(1);}
+    50%{box-shadow:0 0 12px var(--green-dot); transform:scale(1.25);}
+  }
+  .nav-links a{transition:color 0.2s ease;}
+  .nav-links a.active{color:var(--teal);}
+  .nav-links a.active .num{color:var(--teal);}
+
+  .js-anim .reveal{
+    opacity:0; transform:translateY(22px);
+    transition:opacity 0.6s ease, transform 0.6s cubic-bezier(.2,.7,.2,1);
+    transition-delay:var(--d,0ms);
+  }
+  .js-anim .reveal.in{opacity:1; transform:none;}
+
+  .stat-card, .project-card{
+    transition:opacity 0.6s ease, transform 0.25s ease, border-color 0.2s ease, box-shadow 0.25s ease;
+  }
+  .js-anim .stat-card.reveal, .js-anim .project-card.reveal{
+    transition:opacity 0.6s ease var(--d,0ms), transform 0.6s cubic-bezier(.2,.7,.2,1) var(--d,0ms), border-color 0.2s ease, box-shadow 0.25s ease;
+  }
+  .js-anim .stat-card.reveal.in:hover, .js-anim .project-card.reveal.in:hover,
+  .stat-card:hover, .project-card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 12px 28px -14px rgba(94,234,212,0.35);
+    transition-delay:0ms;
+  }
+  .stat-card:hover{border-color:var(--teal-dim);}
+
+  .job::before{animation:ring 2.8s ease-out infinite;}
+  @keyframes ring{
+    0%{box-shadow:0 0 0 0 rgba(94,234,212,0.35);}
+    70%,100%{box-shadow:0 0 0 10px rgba(94,234,212,0);}
+  }
+  .job li{transition:transform 0.2s ease, color 0.2s ease;}
+  .job li:hover{transform:translateX(4px); color:var(--text);}
+  .config-row{transition:background 0.2s ease;}
+  .config-row:hover{background:rgba(94,234,212,0.04);}
+  .hero h1{animation:rise 0.8s cubic-bezier(.2,.7,.2,1) both;}
+  .hero-kicker{animation:rise 0.8s 0.05s cubic-bezier(.2,.7,.2,1) both;}
+  .hero-role{animation:rise 0.8s 0.15s cubic-bezier(.2,.7,.2,1) both;}
+  @keyframes rise{from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:none;}}
 </style>
 </head>
 <body>
+
+<div class="progress" id="progress" aria-hidden="true"></div>
 
 <header class="nav">
   <div class="nav-inner">
@@ -342,10 +394,10 @@
       production systems.
     </p>
     <div class="about-stats">
-      <div class="stat-card"><div class="stat-num">99.9%</div><div class="stat-label">production uptime maintained</div></div>
-      <div class="stat-card"><div class="stat-num">70%</div><div class="stat-label">faster deployment times</div></div>
-      <div class="stat-card"><div class="stat-num">36%</div><div class="stat-label">cloud cost reduction</div></div>
-      <div class="stat-card"><div class="stat-num">$3.2K</div><div class="stat-label">monthly AWS spend saved on one account</div></div>
+      <div class="stat-card"><div class="stat-num" data-count="99.9" data-dec="1" data-suffix="%">99.9%</div><div class="stat-label">production uptime maintained</div></div>
+      <div class="stat-card"><div class="stat-num" data-count="70" data-dec="0" data-suffix="%">70%</div><div class="stat-label">faster deployment times</div></div>
+      <div class="stat-card"><div class="stat-num" data-count="36" data-dec="0" data-suffix="%">36%</div><div class="stat-label">cloud cost reduction</div></div>
+      <div class="stat-card"><div class="stat-num" data-count="3.2" data-dec="1" data-prefix="$" data-suffix="K">$3.2K</div><div class="stat-label">monthly AWS spend saved on one account</div></div>
     </div>
   </section>
 
@@ -354,7 +406,7 @@
     <div class="section-key"><span>#</span> stack.tf</div>
     <h2 class="section-title">Technical Stack</h2>
     <div class="config-block">
-      <div class="config-row"><div class="config-key">cloud_platforms</div><div class="config-val">AWS <span class="tag">(EC2, EBS, S3, VPC, ALB, ASG, CloudFront, IAM, RDS, SES, SNS, SQS, Lambda, IVS, CodePipeline, CodeDeploy)</span>, Azure <span class="tag">(VM, Blob Storage)</span>, GCP <span class="tag">(Compute Engine, containers)</span></div></div>
+      <div class="config-row"><div class="config-key">cloud_platforms</div><div class="config-val">AWS <span class="tag">(EC2, EBS, S3, VPC, ALB, ASG, CloudFront, IAM, RDS, SES, SNS, SQS, Lambda, IVS, CodePipeline, CodeDeploy)</span>, Azure <span class="tag">(VM, Blob Storage)</span></div></div>
       <div class="config-row"><div class="config-key">ci_cd</div><div class="config-val">GitHub Actions, Jenkins, AWS CodePipeline, CodeDeploy, Bitbucket Pipelines, Git</div></div>
       <div class="config-row"><div class="config-key">iac</div><div class="config-val">Terraform, CloudFormation</div></div>
       <div class="config-row"><div class="config-key">containers</div><div class="config-val">Docker, Kubernetes</div></div>
@@ -395,13 +447,17 @@
     <div class="job">
       <div class="job-head">
         <span class="job-title">System &amp; Network Engineer</span>
-        <span class="job-company">DWP Group</span>
+        <span class="job-company">DWP Group / Punjab Forensic Science Agency</span>
         <span class="job-date">Feb 2018 – Feb 2020</span>
       </div>
       <ul>
-        <li>Managed enterprise network and server infrastructure.</li>
-        <li>Implemented monitoring and security controls to improve reliability and performance.</li>
-        <li>Supported 500+ users while maintaining SLA compliance.</li>
+        <li>Provided first-line and escalated technical support for enterprise network and server infrastructure, resolving hardware, software, and connectivity issues for 500+ users while maintaining strict SLA compliance.</li>
+        <li>Troubleshot LAN/Wi-Fi connectivity, VPN access, and IP-related issues across a multi-site enterprise network.</li>
+        <li>Managed Windows Server and Active Directory environments, including user account setup, password resets, and access/permissions management.</li>
+        <li>Set up, configured, and maintained end-user peripheral devices and workstations, keeping systems running smoothly for day-to-day operations.</li>
+        <li>Implemented monitoring and security controls that improved network reliability and uptime, and maintained records of recurring issues and resolutions.</li>
+        <li>Escalated unresolved or complex incidents to senior engineers and external vendors, ensuring timely closure within SLA targets.</li>
+        <li>Provided end-user guidance and basic training on systems and applications as part of routine support.</li>
       </ul>
     </div>
 
@@ -448,8 +504,16 @@
         <div class="project-desc">Built a Python-based AWS Lambda function that automatically generates thumbnails for uploaded images as well as documents — Excel, PowerPoint, Word, and PDF formats — storing the output directly in S3.</div>
       </div>
       <div class="project-card">
-        <div class="project-title">GCP Environment Discovery &amp; Documentation</div>
-        <div class="project-desc">Reverse-engineered an undocumented GCP deployment for a client with no visibility into their own infrastructure — identified whether workloads ran on containers or Compute Engine instances, traced the deployment pipeline end-to-end, and mapped the full configuration.</div>
+        <div class="project-title">cPanel to Mailcow Mail Server Migration</div>
+        <div class="project-desc">Successfully migrated a mail server from cPanel to the open-source Mailcow platform, running as Docker containers, without losing a single email.</div>
+      </div>
+      <div class="project-card">
+        <div class="project-title">Node.js Application Deployment with Docker</div>
+        <div class="project-desc">Successfully containerized and deployed a Node.js application through Docker for consistent, repeatable releases across environments.</div>
+      </div>
+      <div class="project-card">
+        <div class="project-title">PHP Security Upgrade with Zero Downtime</div>
+        <div class="project-desc">Successfully upgraded multiple PHP-based projects following a PHP vulnerability incident, with zero downtime for users.</div>
       </div>
       <div class="project-card">
         <div class="project-title">Automated Vulnerability Assessment Tool</div>
@@ -546,6 +610,73 @@
     body.appendChild(cursorLine);
   }
   render();
+  /* ---------- SCROLL ANIMATIONS ---------- */
+  (function(){
+    if (prefersReduced || !('IntersectionObserver' in window)) return;
+    document.documentElement.classList.add('js-anim');
+
+    // Scroll progress bar
+    const bar = document.getElementById('progress');
+    function onScroll(){
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.transform = 'scaleX(' + (h > 0 ? Math.min(window.scrollY / h, 1) : 0) + ')';
+    }
+    window.addEventListener('scroll', onScroll, {passive:true});
+    onScroll();
+
+    // Count-up for stat numbers
+    function countUp(el){
+      const end = parseFloat(el.dataset.count);
+      const dec = parseInt(el.dataset.dec || '0', 10);
+      const pre = el.dataset.prefix || '';
+      const suf = el.dataset.suffix || '';
+      const dur = 1400, t0 = performance.now();
+      (function tick(now){
+        const t = Math.min((now - t0) / dur, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = pre + (end * eased).toFixed(dec) + suf;
+        if (t < 1) requestAnimationFrame(tick);
+      })(t0);
+    }
+
+    // Reveal on scroll, staggered within each group
+    const targets = document.querySelectorAll(
+      '.section-key, .section-title, .about-text, .stat-card, .config-row, .job, .project-card, .edu-row, .contact-terminal'
+    );
+    const groups = new Map();
+    targets.forEach(el => {
+      el.classList.add('reveal');
+      const parent = el.parentElement;
+      const n = groups.get(parent) || 0;
+      groups.set(parent, n + 1);
+      el.style.setProperty('--d', Math.min(n, 6) * 70 + 'ms');
+    });
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('in');
+        const num = e.target.querySelector && e.target.querySelector('.stat-num');
+        if (num) countUp(num);
+        io.unobserve(e.target);
+      });
+    }, {threshold:0.12, rootMargin:'0px 0px -40px 0px'});
+    targets.forEach(el => io.observe(el));
+
+    // Highlight the current section in the nav
+    const links = document.querySelectorAll('.nav-links a');
+    const map = {};
+    links.forEach(a => { map[a.getAttribute('href').slice(1)] = a; });
+    const spy = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting && map[e.target.id]) {
+          links.forEach(a => a.classList.remove('active'));
+          map[e.target.id].classList.add('active');
+        }
+      });
+    }, {rootMargin:'-40% 0px -55% 0px'});
+    Object.keys(map).forEach(id => { const el = document.getElementById(id); if (el) spy.observe(el); });
+  })();
 </script>
 
 </body>
